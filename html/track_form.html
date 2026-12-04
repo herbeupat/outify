@@ -7,9 +7,14 @@
 <link rel="stylesheet" href="{{API_BASE_URL}}/track_form.css">
 </head>
 <body data-api-base="{{API_BASE_URL}}">
-<div class="page-header">
+<div class="window-titlebar">
   <h1>Outify — Get Track</h1>
-  <button type="button" id="disconnect-btn" style="display:none;">Disconnect</button>
+  <div class="titlebar-controls">
+    <button type="button" id="disconnect-btn" class="close-button" style="display:none;" aria-label="Disconnect" title="Disconnect">×</button>
+  </div>
+</div>
+<div class="toolbar" style="display:none;">
+  <button type="button" id="switch-mode-btn" class="toolbar-button" style="display:none;" aria-label="Switch to album download">Album</button>
 </div>
 <div id="download-layout">
 <form id="track-form">
@@ -22,10 +27,6 @@
     </label>
     <button type="button" id="connect-btn">Connect</button>
     <div id="connection-status" class="hint">Fill in username and password, then connect.</div>
-  </div>
-
-  <div id="mode-switch" style="display:none;">
-    <button type="button" id="switch-mode-btn" aria-label="Switch to album download">Switch to album</button>
   </div>
 
   <fieldset id="shared-playlist-options" style="display:none;">

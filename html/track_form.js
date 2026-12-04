@@ -63,7 +63,11 @@ async function connect() {
     loginViewEl.style.display = 'none';
     disconnectBtnEl.style.display = '';
     trackSectionEl.style.display = '';
-    document.getElementById('mode-switch').style.display = '';
+    const switchModeBtn = document.getElementById('switch-mode-btn');
+    switchModeBtn.textContent = 'Album';
+    switchModeBtn.setAttribute('aria-label', 'Switch to album download');
+    switchModeBtn.style.display = '';
+    document.querySelector('.toolbar').style.display = '';
     document.getElementById('shared-playlist-options').style.display = '';
     document.getElementById('album-form').style.display = 'none';
     document.body.classList.add('connected');
@@ -82,8 +86,8 @@ document.getElementById('switch-mode-btn').addEventListener('click', () => {
   trackSectionEl.style.display = showingAlbumForm ? '' : 'none';
   albumFormEl.style.display = showingAlbumForm ? 'none' : '';
   const switchBtn = document.getElementById('switch-mode-btn');
-  switchBtn.textContent = showingAlbumForm ? 'Switch to album' : 'Switch to track';
-  switchBtn.setAttribute('aria-label', showingAlbumForm ? 'Switch to album download' : 'Switch to track download');
+  switchBtn.textContent = showingAlbumForm ? 'Album' : 'Track';
+  switchBtn.setAttribute('aria-label', showingAlbumForm ? 'Switch to track download' : 'Switch to album download');
 });
 
 disconnectBtnEl.addEventListener('click', () => {
@@ -93,7 +97,8 @@ disconnectBtnEl.addEventListener('click', () => {
   document.body.classList.remove('connected');
   disconnectBtnEl.style.display = 'none';
   trackSectionEl.style.display = 'none';
-  document.getElementById('mode-switch').style.display = 'none';
+  document.getElementById('switch-mode-btn').style.display = 'none';
+  document.querySelector('.toolbar').style.display = 'none';
   document.getElementById('shared-playlist-options').style.display = 'none';
   document.getElementById('album-form').style.display = 'none';
   loginViewEl.style.display = '';
@@ -106,7 +111,8 @@ for (const id of ['username', 'password']) {
   // Changing the credentials invalidates the current session: hide the form until reconnected.
   input.addEventListener('input', () => {
     trackSectionEl.style.display = 'none';
-    document.getElementById('mode-switch').style.display = 'none';
+    document.getElementById('switch-mode-btn').style.display = 'none';
+  document.querySelector('.toolbar').style.display = 'none';
     document.getElementById('shared-playlist-options').style.display = 'none';
     document.getElementById('album-form').style.display = 'none';
     connectionStatusEl.textContent = 'Fill in username and password, then connect.';

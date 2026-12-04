@@ -1,7 +1,30 @@
   * { box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-  h1 { font-size: 1.4rem; }
-  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  h1 { font-size: 1rem; margin: 0; }
+  .window-titlebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 2rem; padding: 0.25rem 0.35rem 0.25rem 0.65rem;
+    color: #fff; background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+    border: 2px solid; border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  }
+  .titlebar-controls { display: flex; align-items: center; gap: 0.2rem; }
+  .close-button {
+    width: auto; height: 1.35rem; min-width: 1.5rem; margin: 0; padding: 0 0.35rem;
+    color: #111; background: #c0c0c0; border: 2px solid;
+    border-color: #fff #404040 #404040 #fff; font: inherit; font-weight: bold;
+    line-height: 1; cursor: pointer;
+  }
+  .close-button { width: 1.35rem; padding: 0; font-size: 1rem; }
+  .toolbar {
+    display: flex; align-items: center; min-height: 2.25rem; margin-bottom: 1rem;
+    padding: 0.25rem 0.4rem; background: #c0c0c0;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+  }
+  .toolbar-button {
+    width: auto; margin: 0; padding: 0.25rem 0.75rem; color: #111; background: #c0c0c0;
+    border: 2px solid; border-color: #fff #404040 #404040 #fff; font: inherit; cursor: pointer;
+  }
+  .toolbar-button:active { border-color: #404040 #fff #fff #404040; }
   fieldset { margin-bottom: 1.5rem; min-width: 0; }
   label { display: block; margin-top: 0.75rem; font-weight: 600; }
   input[type=text], input[type=password], input[type=number], input[type=url] {
@@ -21,9 +44,8 @@
   #connect-btn { margin-top: 1rem; }
   #connect-btn:disabled { cursor: default; opacity: 0.7; }
   #connection-status { margin-top: 0.75rem; }
-  #disconnect-btn {
-    margin-top: 0; width: auto; flex-shrink: 0;
-    padding: 0.4rem 0.8rem; font-size: 0.9rem;
+  .titlebar-button:active, .close-button:active {
+    border-color: #404040 #fff #fff #404040;
   }
   .spinner {
     display: inline-block; width: 1rem; height: 1rem;
@@ -51,9 +73,9 @@
     body.connected { max-width: 960px; }
     body.connected #download-layout {
       display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start;
+      margin-top: 1rem;
     }
     body.connected #track-form { display: contents; }
-    body.connected #mode-switch { grid-column: 1 / -1; grid-row: 1; }
     body.connected #track-section { display: contents; }
     body.connected .track-fields { grid-column: 1; grid-row: 2; }
     body.connected .form-actions { margin-top: 1.5rem; }
