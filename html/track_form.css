@@ -11,6 +11,8 @@
   #download-layout { padding: 0.5rem; }
   #result { margin: 1rem 0.5rem 0.5rem; }
   h1 { font-size: 1rem; margin: 0; }
+  .window-title { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+  .window-title img { display: block; width: 24px; height: 24px; image-rendering: pixelated; }
   .window-titlebar {
     position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
