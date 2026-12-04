@@ -52,6 +52,14 @@ def track_form_stylesheet():
     return Response(stylesheet, mimetype="text/css")
 
 
+@app.get("/icons/<icon_name>.png")
+def track_form_icon(icon_name: str):
+    if icon_name not in {"album", "track"}:
+        return Response(status=404)
+    icon_path = FORM_PATH.parent / "icons" / f"{icon_name}.png"
+    return Response(icon_path.read_bytes(), mimetype="image/png")
+
+
 def load_settings(settings_path: Path) -> tuple[str, str, str, str | None]:
     if not settings_path.is_file():
         sys.exit(f"Settings file not found: {settings_path}.")

@@ -64,7 +64,8 @@ async function connect() {
     disconnectBtnEl.style.display = '';
     trackSectionEl.style.display = '';
     const switchModeBtn = document.getElementById('switch-mode-btn');
-    switchModeBtn.textContent = 'Album';
+    document.getElementById('switch-mode-label').textContent = 'Album';
+    document.getElementById('switch-mode-icon').src = `${apiBase}/icons/album.png`;
     switchModeBtn.setAttribute('aria-label', 'Switch to album download');
     switchModeBtn.style.display = '';
     document.querySelector('.toolbar').style.display = '';
@@ -86,8 +87,9 @@ document.getElementById('switch-mode-btn').addEventListener('click', () => {
   trackSectionEl.style.display = showingAlbumForm ? '' : 'none';
   albumFormEl.style.display = showingAlbumForm ? 'none' : '';
   const switchBtn = document.getElementById('switch-mode-btn');
-  switchBtn.textContent = showingAlbumForm ? 'Album' : 'Track';
-  switchBtn.setAttribute('aria-label', showingAlbumForm ? 'Switch to track download' : 'Switch to album download');
+  document.getElementById('switch-mode-label').textContent = showingAlbumForm ? 'Album' : 'Track';
+  document.getElementById('switch-mode-icon').src = `${apiBase}/icons/${showingAlbumForm ? 'album' : 'track'}.png`;
+  switchBtn.setAttribute('aria-label', showingAlbumForm ? 'Switch to album download' : 'Switch to track download');
 });
 
 disconnectBtnEl.addEventListener('click', () => {

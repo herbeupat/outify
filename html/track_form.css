@@ -1,39 +1,84 @@
   * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  body {
+    min-height: 100vh; margin: 0; padding: 0 1rem 2rem;
+    color: #111; background: #008080; font-family: system-ui, sans-serif;
+  }
+  .app-window {
+    width: 100%; max-width: 640px; margin: 0 auto; padding: 0;
+    background: #c0c0c0; border: 2px solid;
+    border-color: #dfdfdf #404040 #404040 #dfdfdf;
+  }
+  #download-layout { padding: 0.5rem; }
+  #result { margin: 1rem 0.5rem 0.5rem; }
   h1 { font-size: 1rem; margin: 0; }
   .window-titlebar {
+    position: sticky; top: 0; z-index: 10;
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-    min-height: 2rem; padding: 0.25rem 0.35rem 0.25rem 0.65rem;
+    min-height: 2rem; padding: 0.25rem 0.25rem 0.25rem 0.65rem;
     color: #fff; background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
     border: 2px solid; border-color: #dfdfdf #404040 #404040 #dfdfdf;
   }
   .titlebar-controls { display: flex; align-items: center; gap: 0.2rem; }
   .close-button {
     width: auto; height: 1.35rem; min-width: 1.5rem; margin: 0; padding: 0 0.35rem;
-    color: #111; background: #c0c0c0; border: 2px solid;
-    border-color: #fff #404040 #404040 #fff; font: inherit; font-weight: bold;
-    line-height: 1; cursor: pointer;
+    font: inherit; font-weight: bold; line-height: 1;
   }
-  .close-button { width: 1.35rem; padding: 0; font-size: 1rem; }
+  .close-button { width: 1.35rem; padding: 0; }
+  .close-button svg { display: block; width: 0.65rem; height: 0.65rem; margin: auto; }
+  .close-button svg path { fill: none; stroke: #111; stroke-width: 2; stroke-linecap: square; }
   .toolbar {
-    display: flex; align-items: center; min-height: 2.25rem; margin-bottom: 1rem;
+    position: sticky; top: 2rem; z-index: 9;
+    display: flex; align-items: center; min-height: 2.25rem;
     padding: 0.25rem 0.4rem; background: #c0c0c0;
-    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    border-top: 2px solid #fff; border-bottom: 2px solid #808080;
   }
   .toolbar-button {
-    width: auto; margin: 0; padding: 0.25rem 0.75rem; color: #111; background: #c0c0c0;
-    border: 2px solid; border-color: #fff #404040 #404040 #fff; font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    width: auto; margin: 0; padding: 0.25rem 0.75rem; font: inherit;
   }
+  .toolbar-button img { display: block; width: 24px; height: 24px; image-rendering: pixelated; }
   .toolbar-button:active { border-color: #404040 #fff #fff #404040; }
-  fieldset { margin-bottom: 1.5rem; min-width: 0; }
+  fieldset {
+    min-width: 0; margin: 0 0 1.5rem; padding: 1rem;
+    background: #c0c0c0; border: 2px solid;
+    border-color: #fff #808080 #808080 #fff;
+  }
+  fieldset > legend {
+    padding: 0 0.35rem; color: #111; background: #c0c0c0;
+  }
   label { display: block; margin-top: 0.75rem; font-weight: 600; }
   input[type=text], input[type=password], input[type=number], input[type=url] {
-    width: 100%; padding: 0.5rem; box-sizing: border-box; margin-top: 0.2rem; font-size: 1rem;
+    width: 100%; padding: 0.5rem; box-sizing: border-box; margin-top: 0.2rem; font: inherit;
+    color: #111; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080;
+    border-radius: 0; box-shadow: inset 1px 1px #404040, inset -1px -1px #dfdfdf;
   }
+  input[type=text]:focus, input[type=password]:focus, input[type=number]:focus, input[type=url]:focus {
+    outline: 1px dotted #111; outline-offset: -4px;
+  }
+  input[type=checkbox] {
+    appearance: none; width: 1rem; height: 1rem; margin: 0 0.25rem 0 0; padding: 0;
+    vertical-align: middle; background: #fff; border: 2px solid;
+    border-color: #808080 #fff #fff #808080; border-radius: 0;
+    box-shadow: inset 1px 1px #404040, inset -1px -1px #dfdfdf;
+  }
+  input[type=checkbox]:checked {
+    background-color: #fff;
+    background-image: linear-gradient(135deg, transparent 42%, #111 42%, #111 54%, transparent 54%),
+      linear-gradient(45deg, transparent 38%, #111 38%, #111 50%, transparent 50%);
+  }
+  input[type=checkbox]:focus-visible { outline: 1px dotted #111; outline-offset: 1px; }
   .hint { font-weight: normal; font-size: 0.8rem; color: #666; }
   button {
-    margin-top: 1.5rem; padding: 0.7rem 1.2rem; font-size: 1rem; cursor: pointer;
-    width: 100%;
+    margin-top: 1.5rem; padding: 0.45rem 1rem; font: inherit; font-size: 0.95rem;
+    color: #111; background: #c0c0c0; border: 2px solid;
+    border-color: #fff #404040 #404040 #fff; border-radius: 0; cursor: pointer; width: 100%;
+  }
+  button:focus-visible { outline: 1px dotted #111; outline-offset: -5px; }
+  button:active {
+    border-color: #404040 #fff #fff #404040;
+  }
+  button:disabled {
+    color: #808080; text-shadow: 1px 1px #fff; cursor: default;
   }
   .form-actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
   .form-actions button { margin-top: 0; }
@@ -70,7 +115,7 @@
 
   /* Desktop: the active download form is on the left; playlist options stay on the right. */
   @media (min-width: 720px) {
-    body.connected { max-width: 960px; }
+    body.connected .app-window { max-width: 960px; }
     body.connected #download-layout {
       display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start;
       margin-top: 1rem;
@@ -80,11 +125,11 @@
     body.connected .track-fields { grid-column: 1; grid-row: 2; }
     body.connected .form-actions { margin-top: 1.5rem; }
     body.connected #shared-playlist-options { grid-column: 2; grid-row: 2; align-self: start; }
-    body.connected .options-fields { grid-column: 2; grid-row: 3; align-self: start; }
     body.connected #album-form { grid-column: 1; grid-row: 2; }
   }
 
   @media (max-width: 400px) {
-    body { margin: 1rem auto; padding: 0 0.75rem; }
-    h1 { font-size: 1.2rem; }
+    body { padding: 0 0.5rem 1rem; }
+    #download-layout { padding: 0.35rem; }
+    h1 { font-size: 0.9rem; }
   }
