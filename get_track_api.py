@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from flask import Flask, Response, jsonify, request, stream_with_context
+from waitress import serve
 
 from Playlist import Playlist
 from SC import SC
@@ -311,4 +312,4 @@ if __name__ == "__main__":
 
     base_dir, api_username, api_password, api_base_url = load_settings(Path(args.settings))
 
-    app.run(host=args.host, port=args.port)
+    serve(app, host=args.host, port=args.port)
