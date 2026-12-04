@@ -34,15 +34,6 @@
     <div id="connection-status" class="hint">Fill in username and password, then connect.</div>
   </div>
 
-  <fieldset id="shared-playlist-options" style="display:none;">
-    <legend>Add to playlist(s)</legend>
-    <label><input type="checkbox" id="auto-add-year-playlist" checked> Auto add to year playlist</label>
-    <div id="playlists"></div>
-    <label>New playlist <span class="hint">(optional, created if it doesn't exist yet)</span>
-      <input type="text" id="new_playlist" placeholder="my_new_playlist">
-    </label>
-  </fieldset>
-
   <div id="track-section" style="display:none;">
     <fieldset class="track-fields">
       <legend>Track</legend>
@@ -99,6 +90,15 @@
   </fieldset>
   <div id="album-result" style="display:none;"></div>
 </form>
+
+<fieldset id="shared-playlist-options" style="display:none;">
+  <legend>Add to playlist(s)</legend>
+  <label><input type="checkbox" id="auto-add-year-playlist" checked> Auto add to year playlist</label>
+  <div id="playlists"></div>
+  <label>New playlist <span class="hint">(optional, created if it doesn't exist yet)</span>
+    <input type="text" id="new_playlist" placeholder="my_new_playlist">
+  </label>
+</fieldset>
 </div>
 <div id="result" style="display:none;"></div>
 </div>

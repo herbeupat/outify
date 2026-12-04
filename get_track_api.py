@@ -14,6 +14,7 @@ from waitress import serve
 from Playlist import Playlist
 from SC import SC
 from YT import YT
+from utils import sanitize_file_name
 
 app = Flask(__name__)
 yt_instance: YT | None = None
@@ -197,6 +198,7 @@ def download_album():
     if body.get("stream"):
         def progress_events():
             downloaded = []
+            existing = []
             failed = []
             downloaded_years = []
             total = len(tracks)
@@ -207,14 +209,23 @@ def download_album():
                 track_url = "https://music.youtube.com/watch?v=" + track["videoId"]
                 track_year = track.get("year") or year
                 track_cover = ((track.get("thumbnails") or [{}])[-1].get("url")) or cover
+                artist_dir = os.path.join(base_dir, sanitize_file_name(artist))
+                album_dir = os.path.join(artist_dir, sanitize_file_name(album))
+                filename = f"{index:02d} {sanitize_file_name(title)}.mp3"
+                expected_path = os.path.join(album_dir, filename)
+                existed_before = os.path.isfile(expected_path)
                 path = downloader.try_download(track_url, [artist], album, index, title, track_year, track_cover, False)
                 if path is None:
-                    failed.append({"track": index, "title": title})
+                    failed.append({"track": index, "title": title, "status": "failed"})
                     status = "failed"
                 else:
-                    downloaded.append(path)
                     downloaded_years.append(track_year)
-                    status = "downloaded"
+                    if existed_before:
+                        existing.append(path)
+                        status = "existing"
+                    else:
+                        downloaded.append(path)
+                        status = "downloaded"
 
                 yield json.dumps({
                     "type": "progress", "completed": index, "total": total,
@@ -228,7 +239,8 @@ def download_album():
 
             yield json.dumps({
                 "type": "complete", "album": album, "artist": artist,
-                "downloaded": downloaded, "failed": failed,
+                "downloaded": [path for path in downloaded if path not in existing],
+                "existing": existing, "failed": failed,
             }) + "\n"
 
         return Response(stream_with_context(progress_events()), mimetype="application/x-ndjson")
@@ -236,24 +248,37 @@ def download_album():
     downloaded = []
     downloaded_years = []
     failed = []
+    existing = []
     for index, track in enumerate(tracks, start=1):
         title = track.get("title") or f"Track {index}"
         track_url = "https://music.youtube.com/watch?v=" + track["videoId"]
         track_year = track.get("year") or year
         track_cover = ((track.get("thumbnails") or [{}])[-1].get("url")) or cover
+        artist_dir = os.path.join(base_dir, sanitize_file_name(artist))
+        album_dir = os.path.join(artist_dir, sanitize_file_name(album))
+        filename = f"{index:02d} {sanitize_file_name(title)}.mp3"
+        existed_before = os.path.isfile(os.path.join(album_dir, filename))
         path = downloader.try_download(track_url, [artist], album, index, title, track_year, track_cover, False)
         if path is None:
-            failed.append({"track": index, "title": title})
+            failed.append({"track": index, "title": title, "status": "failed"})
             continue
 
         downloaded.append(path)
         downloaded_years.append(track_year)
+        if existed_before:
+            existing.append(path)
 
     for path, track_year in zip(downloaded, downloaded_years):
         track_playlists = include_year_playlist(add_to_playlist, track_year, auto_add_to_year_playlist)
         add_to_playlists([path], track_playlists)
 
-    return jsonify({"album": album, "artist": artist, "downloaded": downloaded, "failed": failed}), (200 if downloaded else 500)
+    return jsonify({
+        "album": album,
+        "artist": artist,
+        "downloaded": [path for path in downloaded if path not in existing],
+        "existing": existing,
+        "failed": failed,
+    }), (200 if downloaded else 500)
 
 
 @app.post("/track")

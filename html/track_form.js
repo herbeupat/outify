@@ -260,12 +260,17 @@ document.getElementById('album-form').addEventListener('submit', async (e) => {
           albumResultEl.textContent = `Downloading ${event.album} — 0/${total} tracks\n`;
         } else if (event.type === 'progress') {
           completed = event.completed;
-          const label = `${event.track}. ${event.title}: ${event.status}`;
+          const statusLabel = {
+            existing: 'already existed',
+            downloaded: 'downloaded',
+            failed: 'failed',
+          }[event.status] || event.status;
+          const label = `${event.track}. ${event.title}: ${statusLabel}`;
           trackStatuses.push(label);
           albumResultEl.textContent = `Progress: ${completed}/${total} tracks\n\n${trackStatuses.join('\n')}`;
         } else if (event.type === 'complete') {
           albumResultEl.className = event.failed.length ? 'error' : 'success';
-          albumResultEl.textContent = `Completed: ${event.downloaded.length}/${total} tracks downloaded\n\n${trackStatuses.join('\n')}`;
+          albumResultEl.textContent = `Completed: ${event.downloaded.length} downloaded, ${event.existing.length} already existed, ${event.failed.length} failed (${total} total)\n\n${trackStatuses.join('\n')}`;
           if (event.failed.length) {
             albumResultEl.textContent += `\n\nFailed: ${event.failed.map(track => `${track.track}. ${track.title}`).join(', ')}`;
           }
@@ -276,7 +281,7 @@ document.getElementById('album-form').addEventListener('submit', async (e) => {
       const event = JSON.parse(buffer);
       if (event.type === 'complete') {
         albumResultEl.className = event.failed.length ? 'error' : 'success';
-        albumResultEl.textContent = `Completed: ${event.downloaded.length}/${total} tracks downloaded\n\n${trackStatuses.join('\n')}`;
+        albumResultEl.textContent = `Completed: ${event.downloaded.length} downloaded, ${event.existing.length} already existed, ${event.failed.length} failed (${total} total)\n\n${trackStatuses.join('\n')}`;
         if (event.failed.length) {
           albumResultEl.textContent += `\n\nFailed: ${event.failed.map(track => `${track.track}. ${track.title}`).join(', ')}`;
         }
