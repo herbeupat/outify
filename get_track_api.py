@@ -1,13 +1,14 @@
 import argparse
 import configparser
 import hmac
+import json
 import os
 import sys
 from functools import wraps
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, request, stream_with_context
 
 from Playlist import Playlist
 from SC import SC
@@ -52,6 +53,25 @@ def load_settings(settings_path: Path) -> tuple[str, str, str, str | None]:
         config.get("api", "password"),
         config.get("api", "base_url", fallback=None),
     )
+
+
+def add_to_playlists(file_paths: list[str], playlist_names: list[str]):
+    for playlist_name in playlist_names:
+        playlist = Playlist(base_dir, playlist_name, True)
+        for file_path in file_paths:
+            playlist.add_song(file_path)
+        playlist.write_to_disk()
+
+
+def include_year_playlist(playlist_names: list[str], year: str | int | None, enabled: bool) -> list[str]:
+    if not enabled or not year:
+        return playlist_names
+
+    year_name = str(year)[:4]
+    year_playlist_exists = os.path.isfile(os.path.join(base_dir, year_name + ".m3u"))
+    if year_playlist_exists and year_name not in playlist_names:
+        return [*playlist_names, year_name]
+    return playlist_names
 
 
 def require_auth(view):
@@ -105,6 +125,114 @@ def get_track_metadata():
     return jsonify(metadata)
 
 
+@app.post("/album")
+@require_auth
+def download_album():
+    body = request.get_json(silent=True) or {}
+    url = body.get("url")
+    if not url:
+        return jsonify({"error": "Missing required field: url"}), 400
+    add_to_playlist = body.get("add_to_playlist", [])
+    if not isinstance(add_to_playlist, list):
+        return jsonify({"error": "add_to_playlist must be a list of playlist file names"}), 400
+    auto_add_to_year_playlist = body.get("auto_add_to_year_playlist", False)
+    if not isinstance(auto_add_to_year_playlist, bool):
+        return jsonify({"error": "auto_add_to_year_playlist must be a boolean"}), 400
+
+    parsed_url = urlparse(url)
+    playlist_id = parse_qs(parsed_url.query).get("list", [None])[0]
+    if parsed_url.hostname not in {"music.youtube.com", "www.youtube.com", "youtube.com"} or not playlist_id:
+        return jsonify({"error": "Please provide a YouTube Music or YouTube playlist URL"}), 400
+
+    downloader = YT(base_dir, 10, True, body.get("cookies_from_browser"))
+    try:
+        playlist = downloader.ytmusic.get_playlist(playlist_id, limit=None)
+    except Exception as error:
+        app.logger.exception("Could not retrieve YouTube Music playlist")
+        return jsonify({"error": f"Could not retrieve playlist: {error}"}), 400
+
+    tracks = [track for track in playlist.get("tracks", []) if track.get("videoId")]
+    if not tracks:
+        return jsonify({"error": "No downloadable tracks found in this playlist"}), 404
+
+    playlist_album = playlist.get("title") or body.get("album") or "Unknown album"
+    artist_override = body.get("artist", "").strip()
+    album_override = body.get("album", "").strip()
+    artist = artist_override or (tracks[0].get("artists") or [{}])[0].get("name") or "Unknown artist"
+    album = album_override or playlist_album
+    year = body.get("year") or tracks[0].get("year")
+    if not year:
+        first_track_url = "https://music.youtube.com/watch?v=" + tracks[0]["videoId"]
+        try:
+            first_track_metadata = downloader.get_metadata(first_track_url)
+            if first_track_metadata:
+                year = first_track_metadata.get("year")
+        except Exception:
+            app.logger.exception("Could not retrieve year from the first album track")
+    cover = body.get("cover") or ((tracks[0].get("thumbnails") or [{}])[-1].get("url"))
+
+    if body.get("stream"):
+        def progress_events():
+            downloaded = []
+            failed = []
+            downloaded_years = []
+            total = len(tracks)
+            yield json.dumps({"type": "start", "album": album, "artist": artist, "total": total}) + "\n"
+
+            for index, track in enumerate(tracks, start=1):
+                title = track.get("title") or f"Track {index}"
+                track_url = "https://music.youtube.com/watch?v=" + track["videoId"]
+                track_year = track.get("year") or year
+                track_cover = ((track.get("thumbnails") or [{}])[-1].get("url")) or cover
+                path = downloader.try_download(track_url, [artist], album, index, title, track_year, track_cover, False)
+                if path is None:
+                    failed.append({"track": index, "title": title})
+                    status = "failed"
+                else:
+                    downloaded.append(path)
+                    downloaded_years.append(track_year)
+                    status = "downloaded"
+
+                yield json.dumps({
+                    "type": "progress", "completed": index, "total": total,
+                    "track": index, "title": title, "status": status,
+                    "file_path": path,
+                }) + "\n"
+
+            for path, track_year in zip(downloaded, downloaded_years):
+                track_playlists = include_year_playlist(add_to_playlist, track_year, auto_add_to_year_playlist)
+                add_to_playlists([path], track_playlists)
+
+            yield json.dumps({
+                "type": "complete", "album": album, "artist": artist,
+                "downloaded": downloaded, "failed": failed,
+            }) + "\n"
+
+        return Response(stream_with_context(progress_events()), mimetype="application/x-ndjson")
+
+    downloaded = []
+    downloaded_years = []
+    failed = []
+    for index, track in enumerate(tracks, start=1):
+        title = track.get("title") or f"Track {index}"
+        track_url = "https://music.youtube.com/watch?v=" + track["videoId"]
+        track_year = track.get("year") or year
+        track_cover = ((track.get("thumbnails") or [{}])[-1].get("url")) or cover
+        path = downloader.try_download(track_url, [artist], album, index, title, track_year, track_cover, False)
+        if path is None:
+            failed.append({"track": index, "title": title})
+            continue
+
+        downloaded.append(path)
+        downloaded_years.append(track_year)
+
+    for path, track_year in zip(downloaded, downloaded_years):
+        track_playlists = include_year_playlist(add_to_playlist, track_year, auto_add_to_year_playlist)
+        add_to_playlists([path], track_playlists)
+
+    return jsonify({"album": album, "artist": artist, "downloaded": downloaded, "failed": failed}), (200 if downloaded else 500)
+
+
 @app.post("/track")
 @require_auth
 def download_track():
@@ -121,9 +249,12 @@ def download_track():
     year = body.get("year")
     track = int(body.get("track", 0))
     cover = body.get("cover")
-    add_to_playlist = body.get("add_to_playlist")
+    add_to_playlist = body.get("add_to_playlist", [])
+    auto_add_to_year_playlist = body.get("auto_add_to_year_playlist", False)
     cookies_from_browser = body.get("cookies_from_browser")
 
+    if not isinstance(auto_add_to_year_playlist, bool):
+        return jsonify({"error": "auto_add_to_year_playlist must be a boolean"}), 400
     if add_to_playlist is not None and not isinstance(add_to_playlist, list):
         return jsonify({"error": "add_to_playlist must be a list of playlist file names"}), 400
 
@@ -131,16 +262,20 @@ def download_track():
         downloader = SC(base_dir)
     else:
         downloader = YT(base_dir, 10, True, cookies_from_browser)
+        if auto_add_to_year_playlist and not year:
+            try:
+                metadata = downloader.get_metadata(url)
+                if metadata:
+                    year = metadata.get("year")
+            except Exception:
+                app.logger.exception("Could not retrieve year from track metadata")
     downloaded_file_path = downloader.download(url, [artist], album, track, title, year, cover, False)
 
     if downloaded_file_path is None:
         return jsonify({"error": "Download failed"}), 500
 
-    if add_to_playlist:
-        for playlist_file in add_to_playlist:
-            playlist = Playlist(base_dir, playlist_file, True)
-            playlist.add_song(downloaded_file_path)
-            playlist.write_to_disk()
+    playlist_names = include_year_playlist(add_to_playlist or [], year, auto_add_to_year_playlist)
+    add_to_playlists([downloaded_file_path], playlist_names)
 
     return jsonify({"file_path": downloaded_file_path})
 
