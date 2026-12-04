@@ -1,0 +1,68 @@
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  fieldset { margin-bottom: 1.5rem; min-width: 0; }
+  label { display: block; margin-top: 0.75rem; font-weight: 600; }
+  input[type=text], input[type=password], input[type=number], input[type=url] {
+    width: 100%; padding: 0.5rem; box-sizing: border-box; margin-top: 0.2rem; font-size: 1rem;
+  }
+  .hint { font-weight: normal; font-size: 0.8rem; color: #666; }
+  button {
+    margin-top: 1.5rem; padding: 0.7rem 1.2rem; font-size: 1rem; cursor: pointer;
+    width: 100%;
+  }
+  .form-actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+  .form-actions button { margin-top: 0; }
+  .url-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.2rem; }
+  .url-row input { margin-top: 0; flex: 1; min-width: 0; }
+  #fetch-metadata-btn { margin-top: 0; width: auto; white-space: nowrap; flex-shrink: 0; }
+  #fetch-metadata-btn:disabled { cursor: default; opacity: 0.7; }
+  #connect-btn { margin-top: 1rem; }
+  #connect-btn:disabled { cursor: default; opacity: 0.7; }
+  #connection-status { margin-top: 0.75rem; }
+  #disconnect-btn {
+    margin-top: 0; width: auto; flex-shrink: 0;
+    padding: 0.4rem 0.8rem; font-size: 0.9rem;
+  }
+  .spinner {
+    display: inline-block; width: 1rem; height: 1rem;
+    border: 2px solid rgba(0, 0, 0, 0.2); border-top-color: #333;
+    border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #playlists { margin-top: 0.2rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  #playlists label { display: flex; align-items: center; gap: 0.4rem; font-weight: normal; margin-top: 0; padding: 0.2rem 0; }
+  #playlists label input { width: auto; margin: 0; min-width: 1.1rem; min-height: 1.1rem; }
+  #playlists .hint { display: block; margin: 0; }
+  #result { white-space: pre-wrap; margin-top: 1rem; padding: 0.75rem; border-radius: 4px; word-break: break-word; }
+  #result.success { background: #e6f7e6; border: 1px solid #4caf50; }
+  #result.error, #album-result.error { background: #fdecea; border: 1px solid #f44336; }
+  #album-result { white-space: pre-wrap; margin-top: 1rem; padding: 0.75rem; border-radius: 4px; word-break: break-word; }
+  #album-result.success { background: #e6f7e6; border: 1px solid #4caf50; }
+
+  @media (min-width: 480px) {
+    button { width: auto; }
+    .form-actions { flex-direction: row; }
+  }
+
+  /* Desktop: the active download form is on the left; playlist options stay on the right. */
+  @media (min-width: 720px) {
+    body.connected { max-width: 960px; }
+    body.connected #download-layout {
+      display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; align-items: start;
+    }
+    body.connected #track-form { display: contents; }
+    body.connected #mode-switch { grid-column: 1 / -1; grid-row: 1; }
+    body.connected #track-section { display: contents; }
+    body.connected .track-fields { grid-column: 1; grid-row: 2; }
+    body.connected .form-actions { margin-top: 1.5rem; }
+    body.connected #shared-playlist-options { grid-column: 2; grid-row: 2; align-self: start; }
+    body.connected .options-fields { grid-column: 2; grid-row: 3; align-self: start; }
+    body.connected #album-form { grid-column: 1; grid-row: 2; }
+  }
+
+  @media (max-width: 400px) {
+    body { margin: 1rem auto; padding: 0 0.75rem; }
+    h1 { font-size: 1.2rem; }
+  }

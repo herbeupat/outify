@@ -38,6 +38,20 @@ def index():
     return Response(html, mimetype="text/html")
 
 
+@app.get("/track_form.js")
+def track_form_script():
+    script_path = FORM_PATH.with_suffix(".js")
+    script = script_path.read_text().replace("{{API_BASE_URL}}", api_base_url or request.host_url.rstrip("/"))
+    return Response(script, mimetype="application/javascript")
+
+
+@app.get("/track_form.css")
+def track_form_stylesheet():
+    stylesheet_path = FORM_PATH.with_suffix(".css")
+    stylesheet = stylesheet_path.read_text()
+    return Response(stylesheet, mimetype="text/css")
+
+
 def load_settings(settings_path: Path) -> tuple[str, str, str, str | None]:
     if not settings_path.is_file():
         sys.exit(f"Settings file not found: {settings_path}.")
