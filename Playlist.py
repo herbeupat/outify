@@ -17,6 +17,7 @@ class Playlist:
         self.thread = None
         self.print_thread_update_status = False
         self.append = append
+        self._existing_songs = self.read_existing_songs() if append else set()
 
 
     def format_file_name(self, file_name: str):
@@ -25,8 +26,28 @@ class Playlist:
         return file_name
 
 
+    def song_key(self, file_name: str):
+        return os.path.normcase(os.path.normpath(self.format_file_name(file_name)))
+
+
+    def read_existing_songs(self):
+        playlist_path = os.path.join(self.dir, self.name)
+        if not os.path.isfile(playlist_path):
+            return set()
+        with open(playlist_path, encoding='utf-8') as playlist_file:
+            return {
+                self.song_key(line.strip())
+                for line in playlist_file
+                if line.strip() and not line.startswith('#')
+            }
+
+
     def add_song(self, path):
-        self.list.append(self.format_file_name(path))
+        formatted_path = self.format_file_name(path)
+        song_key = self.song_key(formatted_path)
+        if song_key not in self._existing_songs and all(self.song_key(song) != song_key for song in self.list if song != 'WAITING_TASK'):
+            self.list.append(formatted_path)
+            self._existing_songs.add(song_key)
 
 
     def add_waiting_song(self, task):
@@ -50,7 +71,19 @@ class Playlist:
             pos = item['pos']
             task_result = task()
             if task_result:
-                self.list[pos] = self.format_file_name(task_result)
+                formatted_path = self.format_file_name(task_result)
+                song_key = self.song_key(formatted_path)
+                if song_key in self._existing_songs:
+                    self.list[pos] = ''
+                elif any(
+                    self.song_key(song) == song_key
+                    for index, song in enumerate(self.list)
+                    if index != pos and song != 'WAITING_TASK'
+                ):
+                    self.list[pos] = ''
+                else:
+                    self.list[pos] = formatted_path
+                    self._existing_songs.add(song_key)
         self.thread = None
         if self.print_thread_update_status:
             print(f"Processing waiting tasks ended")
@@ -75,6 +108,8 @@ class Playlist:
         for item in self.list:
             if item == 'WAITING_TASK':
                 print(f"{WARNING} invalid item {item} won't be saved{ENDC}")
+                continue
+            if not item:
                 continue
             playlist_file.write(item)
             playlist_file.write("\n")

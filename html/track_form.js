@@ -4,20 +4,8 @@ const trackSectionEl = document.getElementById('track-section');
 const connectionStatusEl = document.getElementById('connection-status');
 const loginViewEl = document.getElementById('login-view');
 const disconnectBtnEl = document.getElementById('disconnect-btn');
-let lastAutoCheckedYear = null;
-
 function authHeader(username, password) {
   return 'Basic ' + btoa(`${username}:${password}`);
-}
-
-function applyYearPlaylistSelection(newYear) {
-  if (lastAutoCheckedYear && lastAutoCheckedYear !== newYear) {
-    const previousCheckbox = document.querySelector(`.playlist-checkbox[value="${CSS.escape(lastAutoCheckedYear)}"]`);
-    if (previousCheckbox) previousCheckbox.checked = false;
-  }
-  const newCheckbox = document.querySelector(`.playlist-checkbox[value="${CSS.escape(newYear)}"]`);
-  if (newCheckbox) newCheckbox.checked = true;
-  lastAutoCheckedYear = newYear;
 }
 
 async function connect() {
@@ -58,7 +46,6 @@ async function connect() {
         playlistsEl.appendChild(label);
       }
     }
-    lastAutoCheckedYear = null;
     connectionStatusEl.textContent = '';
     loginViewEl.style.display = 'none';
     disconnectBtnEl.style.display = '';
@@ -95,7 +82,6 @@ document.getElementById('switch-mode-btn').addEventListener('click', () => {
 disconnectBtnEl.addEventListener('click', () => {
   document.getElementById('password').value = '';
   playlistsEl.innerHTML = '';
-  lastAutoCheckedYear = null;
   document.body.classList.remove('connected');
   disconnectBtnEl.style.display = 'none';
   trackSectionEl.style.display = 'none';
@@ -165,7 +151,6 @@ document.getElementById('fetch-metadata-btn').addEventListener('click', async ()
     }
     if (data.year) {
       document.getElementById('year').value = data.year;
-      applyYearPlaylistSelection(data.year);
     }
     if (Array.isArray(data.thumbnail) && data.thumbnail.length > 0) {
       document.getElementById('cover').value = data.thumbnail[data.thumbnail.length - 1].url;
